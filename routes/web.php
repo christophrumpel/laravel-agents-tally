@@ -4,8 +4,11 @@ use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\MyExpenseController;
 use App\Http\Controllers\SwitchUserController;
 use App\Http\Controllers\TeamController;
+use App\Support\ChatSuggestions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+use Laravel\Converse\Facades\Converse;
 
 Route::get('/', function (Request $request) {
     if (! $request->user()) {
@@ -27,6 +30,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('my-expenses', [MyExpenseController::class, 'index'])->name('my-expenses.index');
     Route::post('my-expenses', [MyExpenseController::class, 'store'])->name('my-expenses.store');
+
+    Route::get('assistant', function (Request $request) {
+        return Inertia::render('assistant/index', [
+            'chat' => Converse::chat('tally', new: $request->session()->has('new_conversation')),
+            'suggestions' => ChatSuggestions::for($request->user()),
+        ]);
+    })->name('assistant.index');
+
+    Route::post('assistant/new', function () {
+        return to_route('assistant.index')->with('new_conversation', true);
+    })->name('assistant.new');
 
     Route::post('switch-user/{user}', SwitchUserController::class)
         ->middleware('throttle:60,1')
