@@ -34,8 +34,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
         return Inertia::render('assistant/index', [
             'chat' => Converse::chat('tally', new: $request->session()->has('new_conversation')),
             'suggestions' => $request->user()->isAdmin()
-                ? ['What\'s waiting for my review?', 'Who spent the most this month?', 'Approve Sam\'s monitor arm']
-                : ['What\'s still pending?', 'Add a €24.50 Uber ride from today', 'How much did I get approved?'],
+                ? [
+                    'What\'s waiting for my review?',
+                    'Who spent the most this month?',
+                    'Approve Sam\'s monitor arm',
+                    'Show everything Lena submitted',
+                    'Reject the Starbucks expense',
+                ]
+                : [
+                    'What\'s still pending?',
+                    'Add a €24.50 Uber ride from today',
+                    'How much did I get approved?',
+                    'Did anything get rejected?',
+                ],
         ]);
     })->name('assistant.index');
 

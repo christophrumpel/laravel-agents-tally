@@ -71,6 +71,6 @@ class AgentToolsTest extends TestCase
     {
         $this->actingAs(User::factory()->admin()->create())
             ->get(route('assistant.index'))
-            ->assertInertia(fn ($page) => $page->component('assistant/index')->has('chat')->has('suggestions', 3));
+            ->assertInertia(fn ($page) => $page->component('assistant/index')->has('chat')->has('suggestions', 5));
     }
 }

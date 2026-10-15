@@ -16,6 +16,7 @@ import {
     ChevronRight,
     CircleAlert,
     Hourglass,
+    Lightbulb,
     Loader2,
     Plus,
     Sparkles,
@@ -32,6 +33,8 @@ type Props = {
 };
 
 export default function Assistant({ chat, suggestions }: Props) {
+    const [showPrompts, setShowPrompts] = useState(true);
+
     return (
         <>
             <Head title="Ask Tally" />
@@ -58,6 +61,23 @@ export default function Assistant({ chat, suggestions }: Props) {
                                 </span>
                                 <h1 className="font-display text-2xl font-semibold tracking-[-0.02em]">Ask Tally</h1>
                             </div>
+                            <div className="flex items-center gap-2">
+                            {messages.length > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPrompts(!showPrompts)}
+                                    aria-pressed={showPrompts}
+                                    className={cn(
+                                        'inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors',
+                                        showPrompts
+                                            ? 'border-[#d4f36b]/40 bg-[#d4f36b]/10 text-foreground'
+                                            : 'border-white/10 text-[#c4c5cc] hover:border-white/20 hover:text-foreground',
+                                    )}
+                                >
+                                    <Lightbulb className="size-4" />
+                                    Prompts
+                                </button>
+                            )}
                             <Form action="/assistant/new" method="post" options={{ reset: ['chat.messages'] }}>
                                 <button
                                     type="submit"
@@ -67,7 +87,11 @@ export default function Assistant({ chat, suggestions }: Props) {
                                     New chat
                                 </button>
                             </Form>
+                            </div>
                         </header>
+
+                        <div className="flex min-h-0 flex-1">
+                        <div className="flex min-w-0 flex-1 flex-col">
 
                         <div ref={composer.container} className="min-h-0 flex-1 overflow-y-auto">
                             <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col gap-7 px-6 py-8">
@@ -117,6 +141,22 @@ export default function Assistant({ chat, suggestions }: Props) {
                                 </div>
                             )}
 
+                            {showPrompts && messages.length > 0 && (
+                                <div className="mb-3 flex gap-2 overflow-x-auto pb-1 xl:hidden">
+                                    {suggestions.map((suggestion) => (
+                                        <button
+                                            key={suggestion}
+                                            type="button"
+                                            disabled={streaming}
+                                            onClick={() => composer.submit(suggestion)}
+                                            className="min-h-9 shrink-0 rounded-full border border-white/9 bg-card px-3.5 text-sm whitespace-nowrap text-[#c4c5cc] transition-colors hover:border-white/20 hover:text-foreground disabled:opacity-40"
+                                        >
+                                            {suggestion}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+
                             <form
                                 className="flex items-end gap-3 rounded-[24px] border border-white/10 bg-card p-2.5 pl-5 transition-colors focus-within:border-white/20"
                                 onSubmit={(event) => {
@@ -158,6 +198,29 @@ export default function Assistant({ chat, suggestions }: Props) {
                                     </button>
                                 )}
                             </form>
+                        </div>
+                        </div>
+
+                        {showPrompts && messages.length > 0 && (
+                            <aside className="hidden w-80 shrink-0 flex-col gap-3 overflow-y-auto border-l px-5 py-8 xl:flex">
+                                <span className="flex items-center gap-2 px-1 font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
+                                    <Lightbulb className="size-3.5" />
+                                    Try asking
+                                </span>
+                                {suggestions.map((suggestion) => (
+                                    <button
+                                        key={suggestion}
+                                        type="button"
+                                        disabled={streaming}
+                                        onClick={() => composer.submit(suggestion)}
+                                        className="group flex items-center gap-3 rounded-2xl border border-white/7 bg-card px-4 py-3.5 text-left text-sm text-[#c4c5cc] transition-colors hover:border-white/20 hover:text-foreground disabled:opacity-40"
+                                    >
+                                        <span className="flex-1">{suggestion}</span>
+                                        <ArrowUp className="size-4 shrink-0 rotate-45 text-muted-foreground transition-colors group-hover:text-[#d4f36b]" />
+                                    </button>
+                                ))}
+                            </aside>
+                        )}
                         </div>
                     </div>
                 )}
