@@ -1,4 +1,4 @@
-import { Form, Head, InfiniteScroll, router } from '@inertiajs/react';
+import { Head, InfiniteScroll, router } from '@inertiajs/react';
 import {
     Chat,
     promptAttribute,
@@ -34,12 +34,33 @@ type Props = {
 
 export default function Assistant({ chat, suggestions }: Props) {
     const [showPrompts, setShowPrompts] = useState(true);
+    // Bumped on "New chat" so the chat remounts with a clean transcript.
+    const [session, setSession] = useState(0);
+
+    const startNewChat = (cancel: () => Promise<void>, streaming: boolean) => {
+        const begin = () =>
+            router.post(
+                '/assistant/new',
+                {},
+                {
+                    reset: ['chat.messages'],
+                    preserveScroll: false,
+                    onSuccess: () => setSession((value) => value + 1),
+                },
+            );
+
+        if (streaming) {
+            void cancel().finally(begin);
+        } else {
+            begin();
+        }
+    };
 
     return (
         <>
             <Head title="Ask Tally" />
 
-            <Chat chat={chat} onFinish={() => router.reload({ only: ['pendingCount'] })}>
+            <Chat key={`${chat.threadId ?? 'new'}-${session}`} chat={chat} onFinish={() => router.reload({ only: ['pendingCount'] })}>
                 {({
                     messages,
                     streaming,
@@ -78,15 +99,14 @@ export default function Assistant({ chat, suggestions }: Props) {
                                     Prompts
                                 </button>
                             )}
-                            <Form action="/assistant/new" method="post" options={{ reset: ['chat.messages'] }}>
-                                <button
-                                    type="submit"
-                                    className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/10 px-4 text-sm font-medium text-[#c4c5cc] transition-colors hover:border-white/20 hover:text-foreground"
-                                >
-                                    <Plus className="size-4" />
-                                    New chat
-                                </button>
-                            </Form>
+                            <button
+                                type="button"
+                                onClick={() => startNewChat(cancel, streaming)}
+                                className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/10 px-4 text-sm font-medium text-[#c4c5cc] transition-colors hover:border-white/20 hover:text-foreground"
+                            >
+                                <Plus className="size-4" />
+                                New chat
+                            </button>
                             </div>
                         </header>
 
