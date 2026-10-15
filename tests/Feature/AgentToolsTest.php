@@ -10,6 +10,7 @@ use App\Ai\Tools\SubmitExpense;
 use App\Enums\ExpenseStatus;
 use App\Models\Expense;
 use App\Models\User;
+use App\Support\ChatSuggestions;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Ai\Tools\Request;
 use Tests\TestCase;
@@ -71,6 +72,28 @@ class AgentToolsTest extends TestCase
     {
         $this->actingAs(User::factory()->admin()->create())
             ->get(route('assistant.index'))
-            ->assertInertia(fn ($page) => $page->component('assistant/index')->has('chat')->has('suggestions', 5));
+            ->assertInertia(fn ($page) => $page->component('assistant/index')->has('chat')->has('suggestions'));
+    }
+
+    public function test_suggestions_follow_the_pending_expenses()
+    {
+        $admin = User::factory()->admin()->create();
+        $sam = User::factory()->create(['name' => 'Sam Rivera']);
+        $nora = User::factory()->create(['name' => 'Nora Lindqvist']);
+
+        $arm = $sam->expenses()->create(['merchant' => 'Amazon', 'category' => 'equipment', 'amount' => 8900, 'currency' => 'EUR', 'spent_on' => now(), 'note' => 'Monitor arm', 'status' => 'pending']);
+        $nora->expenses()->create(['merchant' => 'Starbucks', 'category' => 'meals', 'amount' => 1240, 'currency' => 'EUR', 'spent_on' => now(), 'note' => 'Coffee with prospect', 'status' => 'pending']);
+
+        $this->assertContains('Approve Nora\'s Starbucks expense', ChatSuggestions::for($admin));
+        $this->assertContains('Reject Sam\'s Amazon expense', ChatSuggestions::for($admin));
+
+        $nora->expenses()->sole()->approve($admin);
+
+        $this->assertContains('Approve Sam\'s monitor arm', ChatSuggestions::for($admin));
+        $this->assertNotContains('Approve Nora\'s Starbucks expense', ChatSuggestions::for($admin));
+
+        $arm->approve($admin);
+
+        $this->assertEmpty(preg_grep('/^(Approve|Reject) /', ChatSuggestions::for($admin)));
     }
 }

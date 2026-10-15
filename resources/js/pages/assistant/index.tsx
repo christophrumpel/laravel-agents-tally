@@ -60,7 +60,7 @@ export default function Assistant({ chat, suggestions }: Props) {
         <>
             <Head title="Ask Tally" />
 
-            <Chat key={`${chat.threadId ?? 'new'}-${session}`} chat={chat} onFinish={() => router.reload({ only: ['pendingCount'] })}>
+            <Chat key={`${chat.threadId ?? 'new'}-${session}`} chat={chat} onFinish={() => router.reload({ only: ['pendingCount', 'suggestions'] })}>
                 {({
                     messages,
                     streaming,
