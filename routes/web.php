@@ -1,0 +1,36 @@
+<?php
+
+use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\MyExpenseController;
+use App\Http\Controllers\SwitchUserController;
+use App\Http\Controllers\TeamController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function (Request $request) {
+    if (! $request->user()) {
+        return to_route('login');
+    }
+
+    return $request->user()->isAdmin()
+        ? to_route('expenses.index')
+        : to_route('my-expenses.index');
+})->name('home');
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::middleware('can:admin')->group(function () {
+        Route::get('expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+        Route::post('expenses/{expense}/approve', [ExpenseController::class, 'approve'])->name('expenses.approve');
+        Route::post('expenses/{expense}/reject', [ExpenseController::class, 'reject'])->name('expenses.reject');
+        Route::get('team', [TeamController::class, 'index'])->name('team.index');
+    });
+
+    Route::get('my-expenses', [MyExpenseController::class, 'index'])->name('my-expenses.index');
+    Route::post('my-expenses', [MyExpenseController::class, 'store'])->name('my-expenses.store');
+
+    Route::post('switch-user/{user}', SwitchUserController::class)
+        ->middleware('throttle:60,1')
+        ->name('switch-user');
+});
+
+require __DIR__.'/settings.php';
