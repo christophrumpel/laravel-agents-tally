@@ -11,7 +11,9 @@
     "require": {
         "php": "^8.3",
         "inertiajs/inertia-laravel": "^3.0",
+        "laravel/ai": "^1.2",
         "laravel/chisel": "^0.1.0",
+        "laravel/converse": "@dev",
         "laravel/fortify": "^1.37.2",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
@@ -114,5 +116,14 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "repositories": {
+        "converse": {
+            "type": "path",
+            "url": "../converse",
+            "options": {
+                "symlink": true
+            }
+        }
+    }
 }
