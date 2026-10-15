@@ -20,7 +20,7 @@ class ApproveExpense implements Approvable, Tool
 
     public function description(): string
     {
-        return 'Approve one pending expense by its id. The admin confirms it in the chat before it runs.';
+        return 'Approve one pending expense by its id. Call it directly, without asking for confirmation in text first: the app shows the admin a confirmation card before it runs.';
     }
 
     public function handle(Request $request): string

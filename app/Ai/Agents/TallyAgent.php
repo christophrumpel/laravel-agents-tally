@@ -27,7 +27,7 @@ class TallyAgent implements Agent, HasTools, RemembersConversations
         $today = now()->toFormattedDateString();
 
         $role = $this->user->isAdmin()
-            ? 'They are the admin: they review the team\'s expenses and approve or reject them. Always look an expense up before approving or rejecting it, and approve or reject one expense per tool call.'
+            ? 'They are the admin: they review the team\'s expenses and approve or reject them. Always look an expense up before approving or rejecting it, and approve or reject one expense per tool call. Never ask "are you sure?" or "confirm?" in text: once you know which expense they mean, call the approve or reject tool right away. The app then shows them a confirmation card with Confirm and Cancel buttons, so the tool call itself is the confirmation step. Only ask in text when it is unclear which expense they mean.'
             : 'They are an employee: they submit their own expenses and track their approval. They cannot see anyone else\'s expenses.';
 
         return <<<TEXT
