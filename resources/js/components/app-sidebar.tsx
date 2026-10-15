@@ -1,11 +1,12 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ReceiptText, Users, Wallet } from 'lucide-react';
+import { ReceiptText, Sparkles, Users, Wallet } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { AccountSwitcher } from '@/components/account-switcher';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 import { home } from '@/routes';
+import { index as assistant } from '@/routes/assistant';
 import { index as expenses } from '@/routes/expenses';
 import { index as myExpenses } from '@/routes/my-expenses';
 import { index as team } from '@/routes/team';
@@ -16,13 +17,15 @@ export function AppSidebar() {
     const { auth, pendingCount } = usePage<{ pendingCount: number | null }>().props;
     const { isCurrentUrl } = useCurrentUrl();
 
-    const items: Item[] =
-        auth.user?.role === 'admin'
+    const items: Item[] = [
+        ...(auth.user?.role === 'admin'
             ? [
                   { title: 'Review queue', href: expenses.url(), icon: ReceiptText, badge: pendingCount },
                   { title: 'Team', href: team.url(), icon: Users },
               ]
-            : [{ title: 'My expenses', href: myExpenses.url(), icon: Wallet }];
+            : [{ title: 'My expenses', href: myExpenses.url(), icon: Wallet }]),
+        { title: 'Ask Tally', href: assistant.url(), icon: Sparkles },
+    ];
 
     return (
         <Sidebar collapsible="none" className="h-svh w-64 border-r border-sidebar-border">
