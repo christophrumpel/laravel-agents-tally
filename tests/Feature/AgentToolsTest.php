@@ -96,4 +96,15 @@ class AgentToolsTest extends TestCase
 
         $this->assertEmpty(preg_grep('/^(Approve|Reject) /', ChatSuggestions::for($admin)));
     }
+
+    public function test_employees_always_get_an_add_expense_suggestion()
+    {
+        $maya = User::factory()->create();
+
+        $this->assertSame('Add a €24.50 Uber ride from today', ChatSuggestions::for($maya)[0]);
+
+        $maya->expenses()->create(['merchant' => 'Uber', 'category' => 'travel', 'amount' => 2450, 'currency' => 'EUR', 'spent_on' => now(), 'status' => 'pending']);
+
+        $this->assertStringStartsWith('Add a €39.90 Deutsche Bahn', ChatSuggestions::for($maya)[0]);
+    }
 }

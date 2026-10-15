@@ -58,11 +58,39 @@ class ChatSuggestions
         $latest = $user->expenses()->latest('id')->first();
 
         return array_values(array_filter([
+            static::newExpenseExample($user),
             $user->expenses()->status(ExpenseStatus::Pending)->exists() ? 'What\'s still pending?' : 'What got approved lately?',
-            'Add a €24.50 Uber ride from today',
             $latest ? 'Where is my '.$latest->merchant.' expense at?' : null,
             'How much did I get approved?',
         ]));
+    }
+
+    /**
+     * Always offer one ready-to-send "add an expense" prompt, picking one the
+     * employee hasn't already submitted today so repeated takes stay fresh.
+     */
+    protected static function newExpenseExample(User $user): string
+    {
+        $examples = [
+            'Uber' => 'Add a €24.50 Uber ride from today',
+            'Deutsche Bahn' => 'Add a €39.90 Deutsche Bahn ticket from yesterday',
+            'Vapiano' => 'Add a €42 team lunch at Vapiano from today',
+            'Q-Park' => 'Add €12 for Q-Park parking from today',
+        ];
+
+        $usedToday = $user->expenses()
+            ->whereDate('created_at', today())
+            ->pluck('merchant')
+            ->map(fn (string $merchant) => Str::lower($merchant))
+            ->all();
+
+        foreach ($examples as $merchant => $prompt) {
+            if (! in_array(Str::lower($merchant), $usedToday, true)) {
+                return $prompt;
+            }
+        }
+
+        return reset($examples);
     }
 
     protected static function owner(Expense $expense): string
