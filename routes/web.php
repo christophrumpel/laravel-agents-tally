@@ -3,6 +3,7 @@
 use App\Http\Controllers\ConnectAccountController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\MyExpenseController;
+use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\SwitchUserController;
 use App\Http\Controllers\TeamController;
 use Illuminate\Http\Request;
@@ -28,6 +29,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('my-expenses', [MyExpenseController::class, 'index'])->name('my-expenses.index');
     Route::post('my-expenses', [MyExpenseController::class, 'store'])->name('my-expenses.store');
+    Route::get('expenses/{expense}/receipt', ReceiptController::class)->name('expenses.receipt');
 
     Route::get('accounts/connect/{connection}/{id}', ConnectAccountController::class)
         ->middleware('signed')

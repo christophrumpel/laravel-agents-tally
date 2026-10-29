@@ -79,6 +79,7 @@ class Expense extends Model
             'spent_on' => $this->spent_on->toDateString(),
             'note' => $this->note,
             'status' => $this->status->value,
+            'receipt_url' => $this->receipt_path ? route('expenses.receipt', $this) : null,
             'user' => $this->relationLoaded('user') ? [
                 'id' => $this->user->id,
                 'name' => $this->user->name,

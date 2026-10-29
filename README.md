@@ -65,6 +65,8 @@ is waiting and approve or reject with buttons, without opening the app.
    This branch puts the bot on the `slack` connection, resolves the Tally user behind
    each Slack member, and applies the middleware (`routes/bot.php`). Images people send
    in Slack reach the agent automatically, so it can read receipts.
+4. **Receipts:** a photo or PDF sent with a message reaches the agent, which reads it, and
+   `SubmitExpense` keeps it as the expense's receipt. Both expense lists link to it.
 
 ### Try it
 

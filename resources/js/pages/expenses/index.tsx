@@ -2,6 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Check, X } from 'lucide-react';
 import { CategoryIcon } from '@/components/category-icon';
 import { PageHeader, Panel } from '@/components/page-header';
+import { ReceiptLink } from '@/components/receipt-link';
 import { PersonAvatar } from '@/components/person-avatar';
 import { StatusBadge } from '@/components/status-badge';
 import { formatDate, formatMoney } from '@/lib/format';
@@ -162,7 +163,10 @@ export default function Expenses({ expenses, filters, summary, employees, split 
                                     <CategoryIcon category={expense.category} />
 
                                     <div className="flex min-w-0 flex-col gap-0.5">
-                                        <span className="truncate text-[15px] font-medium">{expense.merchant}</span>
+                                        <span className="flex min-w-0 items-center gap-1.5">
+                                            <span className="truncate text-[15px] font-medium">{expense.merchant}</span>
+                                            <ReceiptLink href={expense.receipt_url} />
+                                        </span>
                                         <span className="truncate text-[13px] text-muted-foreground">
                                             {expense.note ?? <span className="capitalize">{expense.category}</span>}
                                         </span>

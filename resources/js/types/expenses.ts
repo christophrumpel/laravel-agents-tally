@@ -17,6 +17,7 @@ export type Expense = {
     spent_on: string;
     note: string | null;
     status: ExpenseStatus;
+    receipt_url: string | null;
     user: { id: number; name: string; title: string | null } | null;
     /** In the review queue: whether the signed-in admin may review it (never their own). */
     reviewable?: boolean;

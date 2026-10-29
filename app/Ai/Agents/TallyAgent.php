@@ -9,19 +9,27 @@ use App\Ai\Tools\ListMyExpenses;
 use App\Ai\Tools\RejectExpense;
 use App\Ai\Tools\SubmitExpense;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Laravel\Ai\Concerns\RemembersConversations;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\Conversational;
 use Laravel\Ai\Contracts\HasTools;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Promptable;
+use Laravel\Converse\Attachment;
 use Stringable;
 
 class TallyAgent implements Agent, Conversational, HasTools
 {
     use Promptable, RemembersConversations;
 
-    public function __construct(protected User $user) {}
+    /**
+     * @param  Collection<int, Attachment>  $attachments  The files sent with the message being answered.
+     */
+    public function __construct(
+        protected User $user,
+        protected Collection $attachments = new Collection,
+    ) {}
 
     /**
      * Get the instructions that the agent should follow.
@@ -40,7 +48,7 @@ class TallyAgent implements Agent, Conversational, HasTools
     {
         $tools = [
             new ListMyExpenses($this->user),
-            new SubmitExpense($this->user),
+            new SubmitExpense($this->user, $this->attachments),
         ];
 
         if ($this->user->isAdmin()) {
