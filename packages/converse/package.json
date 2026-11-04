@@ -1,0 +1,38 @@
+{
+  "name": "@laravel/converse",
+  "version": "0.1.0",
+  "description": "Framework-free chat state for Laravel Converse",
+  "keywords": [
+    "laravel",
+    "chat",
+    "ai",
+    "agent",
+    "ag-ui",
+    "streaming"
+  ],
+  "homepage": "https://github.com/laravel/converse/tree/0.x/packages/converse#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/laravel/converse.git",
+    "directory": "packages/converse"
+  },
+  "bugs": {
+    "url": "https://github.com/laravel/converse/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Taylor Otwell"
+  },
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ]
+}
