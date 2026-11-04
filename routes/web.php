@@ -6,6 +6,7 @@ use App\Http\Controllers\MyExpenseController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\SwitchUserController;
 use App\Http\Controllers\TeamController;
+use App\Support\ChatSuggestions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -47,6 +48,7 @@ require __DIR__.'/settings.php';
 Route::get('chat', function (Request $request) {
     return Inertia::render('chat', [
         'chat' => Converse::chat('tally', new: $request->session()->has('new_conversation')),
+        'suggestions' => ChatSuggestions::for($request->user()),
     ]);
 })->middleware(['auth', 'verified'])->name('chat');
 

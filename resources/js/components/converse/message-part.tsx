@@ -4,19 +4,55 @@ import {
     type ChatMessagePart,
     type ChatToolCallState,
 } from '@laravel/converse-react';
+import {
+    Check,
+    ChevronRight,
+    FileText,
+    Hourglass,
+    Loader2,
+    X,
+} from 'lucide-react';
+import type { ReactNode } from 'react';
 
-const toolDots: Record<ChatToolCallState, string> = {
-    running: 'motion-safe:animate-pulse bg-neutral-400',
-    awaiting_approval: 'bg-amber-500',
-    approval_responded: 'motion-safe:animate-pulse bg-amber-500',
-    complete: 'bg-emerald-500',
-    error: 'bg-red-500',
-    denied: 'border border-neutral-400',
+// What Tally's tools did, in words: "Looked up expenses" reads better than "List Expenses".
+const toolLabels: Record<string, [running: string, done: string]> = {
+    ListExpenses: ['Looking up expenses', 'Looked up expenses'],
+    ListMyExpenses: ['Looking up your expenses', 'Looked up your expenses'],
+    ListEmployees: ['Looking up the team', 'Looked up the team'],
+    SubmitExpense: ['Submitting an expense', 'Submitted an expense'],
+    ApproveExpense: ['Approve expense', 'Approved an expense'],
+    RejectExpense: ['Reject expense', 'Rejected an expense'],
+};
+
+function toolLabel(name: string, state: ChatToolCallState): string {
+    const key = name.replace(/(^|_)(\w)/g, (_, __, letter: string) =>
+        letter.toUpperCase(),
+    );
+    const label = toolLabels[key];
+
+    if (!label) {
+        return toolTitle(name);
+    }
+
+    return state === 'complete' ? label[1] : label[0];
+}
+
+const toolIcons: Record<ChatToolCallState, ReactNode> = {
+    running: (
+        <Loader2 className="size-3.5 animate-spin text-muted-foreground" />
+    ),
+    awaiting_approval: <Hourglass className="size-3.5 text-[#f5b748]" />,
+    approval_responded: (
+        <Loader2 className="size-3.5 animate-spin text-muted-foreground" />
+    ),
+    complete: <Check className="size-3.5 text-[#d4f36b]" strokeWidth={2.5} />,
+    error: <X className="size-3.5 text-[#ff8a7a]" strokeWidth={2.5} />,
+    denied: <X className="size-3.5 text-[#ff8a7a]" strokeWidth={2.5} />,
 };
 
 const toolNotes: Partial<Record<ChatToolCallState, string>> = {
     error: 'failed',
-    denied: 'declined',
+    denied: 'cancelled',
 };
 
 type MessagePartProps = {
@@ -29,7 +65,7 @@ export function MessagePart({ part, calls, streaming }: MessagePartProps) {
     if (part.type === 'text' && part.text) {
         return (
             <div
-                className="space-y-3 leading-relaxed [&_:not(pre)>code]:rounded [&_:not(pre)>code]:bg-neutral-100 [&_:not(pre)>code]:px-1 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:text-[0.9em] dark:[&_:not(pre)>code]:bg-neutral-800 [&_a]:underline [&_a]:underline-offset-2 [&_blockquote]:border-l-2 [&_blockquote]:border-neutral-200 [&_blockquote]:pl-3 [&_blockquote]:text-neutral-500 dark:[&_blockquote]:border-neutral-700 [&_h1]:text-lg [&_h1]:font-semibold [&_h2]:text-base [&_h2]:font-semibold [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-5 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:border [&_pre]:border-neutral-200 [&_pre]:bg-neutral-50 [&_pre]:p-3 [&_pre]:text-xs dark:[&_pre]:border-neutral-800 dark:[&_pre]:bg-neutral-900 [&_table]:block [&_table]:max-w-full [&_table]:border-collapse [&_table]:overflow-x-auto [&_td]:border [&_td]:border-neutral-200 [&_td]:px-2 [&_td]:py-1 dark:[&_td]:border-neutral-800 [&_th]:border [&_th]:border-neutral-200 [&_th]:bg-neutral-50 [&_th]:px-2 [&_th]:py-1 [&_th]:text-left [&_th]:font-semibold dark:[&_th]:border-neutral-800 dark:[&_th]:bg-neutral-900 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5"
+                className="prose-chat text-[15px] leading-relaxed"
                 dangerouslySetInnerHTML={{
                     __html: renderStreamingMarkdown(part.text),
                 }}
@@ -39,14 +75,12 @@ export function MessagePart({ part, calls, streaming }: MessagePartProps) {
 
     if (part.type === 'reasoning' && part.text) {
         return (
-            <details open={streaming} className="text-neutral-500">
-                <summary
-                    className={`w-fit cursor-pointer list-none rounded-sm text-xs font-medium outline-none hover:text-neutral-900 focus-visible:ring-[3px] focus-visible:ring-neutral-950/50 dark:hover:text-neutral-100 dark:focus-visible:ring-neutral-300/50 [&::-webkit-details-marker]:hidden ${streaming ? 'motion-safe:animate-pulse' : ''}`}
-                >
+            <details open={streaming} className="text-sm text-muted-foreground">
+                <summary className="w-fit cursor-pointer list-none hover:text-foreground [&::-webkit-details-marker]:hidden">
                     {streaming ? 'Thinking…' : 'Thought process'}
                 </summary>
                 <div
-                    className="mt-2 space-y-2 border-l-2 border-neutral-200 pl-3 leading-relaxed dark:border-neutral-700 [&_a]:underline [&_a]:underline-offset-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:pl-5"
+                    className="prose-chat mt-2 border-l border-white/8 pl-4"
                     dangerouslySetInnerHTML={{
                         __html: renderStreamingMarkdown(part.text),
                     }}
@@ -55,42 +89,62 @@ export function MessagePart({ part, calls, streaming }: MessagePartProps) {
         );
     }
 
-    if (part.type === 'dynamic-tool') {
+    if (part.type === 'dynamic-tool' || part.type === 'provider-tool') {
+        const summary = (
+            <>
+                <span className="inline-flex size-6 items-center justify-center rounded-full bg-white/6">
+                    {toolIcons[part.state]}
+                </span>
+                {toolLabel(part.toolName, part.state)}
+                {calls.length > 1 && (
+                    <span className="text-muted-foreground">
+                        ×{calls.length}
+                    </span>
+                )}
+                {toolNotes[part.state] && (
+                    <span className="text-muted-foreground">
+                        {toolNotes[part.state]}
+                    </span>
+                )}
+            </>
+        );
+
+        if (part.type === 'provider-tool') {
+            return (
+                <div className="inline-flex w-fit items-center gap-2.5 text-sm text-[#a3a4ad]">
+                    {summary}
+                </div>
+            );
+        }
+
         return (
-            <details className="max-w-full">
-                <summary className="inline-flex w-fit cursor-pointer list-none items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-xs text-neutral-600 outline-none hover:text-neutral-900 focus-visible:ring-[3px] focus-visible:ring-neutral-950/50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100 dark:focus-visible:ring-neutral-300/50 [&::-webkit-details-marker]:hidden">
-                    <span
-                        className={`size-1.5 shrink-0 rounded-full ${toolDots[part.state]}`}
-                        aria-hidden="true"
-                    />
-                    {toolTitle(part.toolName)}
-                    {calls.length > 1 && (
-                        <span className="text-neutral-500">
-                            ×{calls.length}
-                        </span>
-                    )}
-                    {toolNotes[part.state] && (
-                        <span className="text-neutral-500">
-                            {toolNotes[part.state]}
-                        </span>
-                    )}
+            <details className="group max-w-full">
+                <summary className="inline-flex w-fit cursor-pointer list-none items-center gap-2.5 rounded-full py-1 pr-2 text-sm text-[#a3a4ad] transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
+                    {summary}
+                    <code className="rounded-md bg-white/6 px-1.5 py-0.5 font-mono text-xs">
+                        {part.toolName}
+                    </code>
+                    <ChevronRight className="size-4 transition-transform group-open:rotate-90" />
                 </summary>
-                <div className="mt-2 space-y-3 border-l-2 border-neutral-200 pl-3 font-mono text-xs dark:border-neutral-700">
+                <div className="mt-2 ml-3 flex flex-col gap-2 border-l border-white/8 pl-5">
                     {calls.map(
                         (call, index) =>
                             call.type === 'dynamic-tool' && (
-                                <div key={index} className="space-y-2">
-                                    <pre className="max-h-48 overflow-auto whitespace-pre-wrap text-neutral-500">
+                                <div
+                                    key={index}
+                                    className="flex flex-col gap-2"
+                                >
+                                    <pre className="overflow-x-auto rounded-2xl border bg-card p-4 font-mono text-xs leading-relaxed text-[#c4c5cc]">
                                         {JSON.stringify(call.input, null, 2)}
                                     </pre>
                                     {call.errorText && (
-                                        <p className="whitespace-pre-wrap text-red-600 dark:text-red-400">
+                                        <p className="text-xs text-[#ff8a7a]">
                                             {call.errorText}
                                         </p>
                                     )}
                                     {!call.errorText &&
                                         call.output !== null && (
-                                            <pre className="max-h-64 overflow-auto whitespace-pre-wrap">
+                                            <pre className="max-h-72 overflow-auto rounded-2xl border bg-card p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-[#c4c5cc]">
                                                 {call.output}
                                             </pre>
                                         )}
@@ -102,40 +156,23 @@ export function MessagePart({ part, calls, streaming }: MessagePartProps) {
         );
     }
 
-    if (part.type === 'provider-tool') {
-        return (
-            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-xs text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400">
-                <span
-                    className={`size-1.5 shrink-0 rounded-full ${toolDots[part.state]}`}
-                    aria-hidden="true"
-                />
-                {toolTitle(part.toolName)}
-                {calls.length > 1 && (
-                    <span className="text-neutral-500">×{calls.length}</span>
-                )}
-                {toolNotes[part.state] && (
-                    <span className="text-neutral-500">
-                        {toolNotes[part.state]}
-                    </span>
-                )}
-            </div>
-        );
-    }
-
     if (part.type === 'file' && part.url) {
         return part.mediaType?.startsWith('image/') ? (
-            <img
-                src={part.url}
-                alt={part.filename}
-                className="max-h-64 w-fit rounded-lg"
-            />
+            <a href={part.url} target="_blank" rel="noreferrer">
+                <img
+                    src={part.url}
+                    alt={part.filename}
+                    className="max-h-56 max-w-64 rounded-[20px] rounded-br-md border border-white/10 object-cover"
+                />
+            </a>
         ) : (
             <a
                 href={part.url}
                 target="_blank"
                 rel="noreferrer"
-                className="w-fit rounded-md border border-neutral-200 px-2.5 py-1 text-xs outline-none hover:bg-neutral-100 focus-visible:ring-[3px] focus-visible:ring-neutral-950/50 dark:border-neutral-800 dark:hover:bg-neutral-800 dark:focus-visible:ring-neutral-300/50"
+                className="inline-flex w-fit items-center gap-2 rounded-2xl border border-white/10 bg-card px-4 py-2.5 text-sm text-[#c4c5cc]"
             >
+                <FileText className="size-4 text-[#d4f36b]" />
                 {part.filename}
             </a>
         );

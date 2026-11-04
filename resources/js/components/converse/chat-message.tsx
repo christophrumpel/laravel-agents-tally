@@ -5,6 +5,7 @@ import {
     type ApprovalDecision,
     type ChatMessage as Message,
 } from '@laravel/converse-react';
+import { Loader2 } from 'lucide-react';
 import { ApprovalCard } from './approval-card';
 import { MessagePart } from './message-part';
 
@@ -36,7 +37,7 @@ export function ChatMessage({
             <article className="flex justify-end">
                 <div
                     {...{ [promptAttribute]: '' }}
-                    className="flex max-w-[85%] flex-col items-end gap-1"
+                    className="flex max-w-[80%] flex-col items-end gap-2"
                 >
                     <div
                         className={`flex flex-col items-end gap-2 ${isQueued ? 'opacity-60' : ''}`}
@@ -45,7 +46,7 @@ export function ChatMessage({
                             part.type === 'text' ? (
                                 <div
                                     key={index}
-                                    className="rounded-2xl bg-neutral-100 px-4 py-2.5 text-sm break-words whitespace-pre-wrap text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100"
+                                    className="rounded-[20px] rounded-br-md bg-[#2c2d34] px-5 py-3 text-[15px] break-words whitespace-pre-wrap"
                                 >
                                     {part.text}
                                 </div>
@@ -60,14 +61,14 @@ export function ChatMessage({
                         )}
                     </div>
                     {isQueued && (
-                        <span className="px-1 text-xs text-neutral-500">
+                        <span className="px-1 text-xs text-muted-foreground">
                             Queued
                         </span>
                     )}
                     {canRetry && (
                         <button
                             type="button"
-                            className="rounded-sm px-1 text-xs font-medium text-neutral-500 underline underline-offset-2 outline-none hover:text-neutral-900 focus-visible:ring-[3px] focus-visible:ring-neutral-950/50 dark:hover:text-neutral-100 dark:focus-visible:ring-neutral-300/50"
+                            className="px-1 text-xs font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
                             onClick={onRetry}
                         >
                             Retry
@@ -81,7 +82,7 @@ export function ChatMessage({
     const groups = foldToolCalls(message.parts);
 
     return (
-        <article className="flex min-w-0 flex-col gap-3 text-sm">
+        <article className="flex min-w-0 flex-col gap-3">
             {groups.map((group, index) => (
                 <MessagePart
                     key={index}
@@ -94,60 +95,36 @@ export function ChatMessage({
                 />
             ))}
 
-            {message.citations.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                    {message.citations.map((citation, index) => (
-                        <a
-                            key={citation.url}
-                            href={citation.url}
-                            title={citation.title ?? citation.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex max-w-56 items-center gap-1.5 rounded-full border border-neutral-200 px-2.5 py-1 text-xs text-neutral-600 outline-none hover:bg-neutral-50 hover:text-neutral-900 focus-visible:ring-[3px] focus-visible:ring-neutral-950/50 dark:border-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-100 dark:focus-visible:ring-neutral-300/50"
-                        >
-                            <span className="text-neutral-400">
-                                {index + 1}
-                            </span>
-                            <span className="truncate">{citation.host}</span>
-                        </a>
-                    ))}
-                </div>
-            )}
-
             {isAwaitingNextPart(message) && (
-                <p className="text-neutral-500 motion-safe:animate-pulse">
+                <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Loader2 className="size-4 animate-spin" />
                     Thinking…
                 </p>
             )}
 
-            {canApprove && message.approvals.length > 0 && (
-                <div className="space-y-4 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/60 dark:bg-amber-950/40">
-                    {message.approvals.map((approval) => (
-                        <ApprovalCard
-                            key={approval.id}
-                            approval={approval}
-                            decision={decisions[approval.id]}
-                            disabled={streaming}
-                            onApprove={() => onApprove(approval.id)}
-                            onReject={() => onReject(approval.id)}
-                        />
-                    ))}
-                </div>
-            )}
+            {canApprove &&
+                message.approvals.map((approval) => (
+                    <ApprovalCard
+                        key={approval.id}
+                        approval={approval}
+                        decision={decisions[approval.id]}
+                        disabled={streaming}
+                        onApprove={() => onApprove(approval.id)}
+                        onReject={() => onReject(approval.id)}
+                    />
+                ))}
 
             {(message.error || message.status === 'cancelled' || canRetry) && (
-                <div className="flex items-center gap-3 text-xs text-neutral-500">
+                <div className="flex items-center gap-3 text-sm text-muted-foreground">
                     {message.error ? (
-                        <span className="text-red-600 dark:text-red-400">
-                            {message.error}
-                        </span>
+                        <span className="text-[#ff8a7a]">{message.error}</span>
                     ) : (
                         message.status === 'cancelled' && <span>Stopped</span>
                     )}
                     {canRetry && (
                         <button
                             type="button"
-                            className="rounded-sm font-medium underline underline-offset-2 outline-none hover:text-neutral-900 focus-visible:ring-[3px] focus-visible:ring-neutral-950/50 dark:hover:text-neutral-100 dark:focus-visible:ring-neutral-300/50"
+                            className="font-medium underline underline-offset-2 hover:text-foreground"
                             onClick={onRetry}
                         >
                             Retry
