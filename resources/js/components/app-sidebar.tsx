@@ -1,11 +1,11 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ReceiptText, Users, Wallet } from 'lucide-react';
+import { ReceiptText, Sparkles, Users, Wallet } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { AccountSwitcher } from '@/components/account-switcher';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
-import { home } from '@/routes';
+import { chat, home } from '@/routes';
 import { index as expenses } from '@/routes/expenses';
 import { index as myExpenses } from '@/routes/my-expenses';
 import { index as team } from '@/routes/team';
@@ -24,6 +24,8 @@ export function AppSidebar() {
                   { title: 'My expenses', href: myExpenses.url(), icon: Wallet },
               ]
             : [{ title: 'My expenses', href: myExpenses.url(), icon: Wallet }];
+
+    items.push({ title: 'Ask Tally', href: chat.url(), icon: Sparkles });
 
     return (
         <Sidebar collapsible="none" className="h-svh w-64 border-r border-sidebar-border">

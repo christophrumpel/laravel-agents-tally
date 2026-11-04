@@ -8,6 +8,8 @@ use App\Http\Controllers\SwitchUserController;
 use App\Http\Controllers\TeamController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+use Laravel\Converse\Facades\Converse;
 
 Route::get('/', function (Request $request) {
     if (! $request->user()) {
@@ -41,3 +43,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 require __DIR__.'/settings.php';
+
+Route::get('chat', function (Request $request) {
+    return Inertia::render('chat', [
+        'chat' => Converse::chat('tally', new: $request->session()->has('new_conversation')),
+    ]);
+})->middleware(['auth', 'verified'])->name('chat');
+
+Route::post('chat/new', function () {
+    return to_route('chat')->with('new_conversation', true);
+})->middleware(['auth', 'verified'])->name('chat.new');

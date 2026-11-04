@@ -11,5 +11,5 @@ Converse::agent('tally', fn (Message $message, ?User $participant) => new TallyA
     $participant ?? ConnectedAccount::userFor($message),
     attachments: $message->batch()->flatMap->attachments(),
 ))
-    ->connection('slack')
+    ->connection('slack', 'web')
     ->middleware(EnsureAccountIsConnected::class);
