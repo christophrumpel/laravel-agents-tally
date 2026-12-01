@@ -1,6 +1,6 @@
 # Tally
 
-Tally is the demo app from two videos about [Laravel Converse](https://laravel.com/docs/converse):
+Tally is the demo app from two videos about [Laravel Converse](https://laravel.com/php/docs/converse):
 
 1. **[Your app, in every chat](https://youtu.be/ol17N98LOGc)**: give an existing Laravel app an agent and bring it into Slack.
 2. **[AI chat, in your app](https://youtu.be/NsL__6O9MVQ)**: put the same agent on the app's own pages with Converse's web chat.
@@ -20,8 +20,8 @@ Each video has its own commits, and tags mark where each one starts and ends:
 
 ## What it shows
 
-- [Laravel AI SDK](https://laravel.com/docs/ai-sdk) for the agent, its tools and tool approvals
-- [Laravel Converse](https://laravel.com/docs/converse) to bring the agent into Slack and into the app's own pages, with the same agent, tools and conversations
+- [Laravel AI SDK](https://laravel.com/php/docs/ai-sdk) for the agent, its tools and tool approvals
+- [Laravel Converse](https://laravel.com/php/docs/converse) to bring the agent into Slack and into the app's own pages, with the same agent, tools and conversations
 
 ## What you need
 
@@ -29,3 +29,11 @@ Each video has its own commits, and tags mark where each one starts and ends:
 - An Anthropic API key (`ANTHROPIC_API_KEY`), or a key for another provider the AI SDK supports
 - A queue worker running
 - For Slack: a Slack app, which `php artisan converse:setup slack` creates for you
+
+## Resources
+
+- 🧰 [Agent Kit docs](https://laravel.com/php/docs/agent-kit)
+- 💬 [Converse docs](https://laravel.com/php/docs/converse)
+- 🤖 [Laravel AI SDK](https://laravel.com/php/docs/ai-sdk)
+- 📦 [Agent Kit on GitHub](https://github.com/laravel/agent-kit)
+- ☁️ [Laravel Cloud](https://cloud.laravel.com)
